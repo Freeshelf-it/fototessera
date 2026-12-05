@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fototessera – La foto per carta d'identità e passaporto, fatta in casa e gratis</title>
+<meta name="description" content="Scatta o carica una foto: Fototessera trova il volto, mette lo sfondo chiaro e la inquadra nelle misure ufficiali 35×45 mm. Scarica il foglio 10×15 da stampare o il file JPG per il Comune. Gratis, nel browser.">
+<meta name="theme-color" content="#161b26">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icona-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fototessera – la foto per i documenti, fatta in casa e gratis">
+<meta property="og:description" content="Misure ufficiali 35×45 mm, sfondo chiaro, foglio 10×15 da stampare o file per il Comune. Nel browser, senza caricare nulla.">
+<meta property="og:image" content="https://freeshelf-it.github.io/fototessera/anteprima.jpg">
+<meta property="og:url" content="https://freeshelf-it.github.io/fototessera/">
+<meta property="og:locale" content="it_IT">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fototessera – la foto per i documenti, fatta in casa e gratis">
+<meta name="twitter:description" content="Misure ufficiali 35×45 mm, sfondo chiaro, foglio 10×15 da stampare o file per il Comune.">
+<meta name="twitter:image" content="https://freeshelf-it.github.io/fototessera/anteprima.jpg">
+<!-- Rende la pagina "isolata": serve a separare la persona dallo sfondo con più processori (licenza MIT, gzuidhof/coi-serviceworker) -->
+<script src="coi-serviceworker.js"></script>
+<style>
+@font-face { font-family: "Bricolage"; src: url("vendor/font/bricolage-grotesque-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Bricolage"; src: url("vendor/font/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Bricolage"; src: url("vendor/font/bricolage-grotesque-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+:root {
+  --fondo: #eceff3;
+  --carta: #ffffff;
+  --inchiostro: #161b26;
+  --tenue: #5a6170;
+  --linea: #d3d8e0;
+  --tenda: #c7363f;
+  --tenda-scura: #9c2530;
+  --flash: #ffd23f;
+  --ok: #1d7a4c;
+  --attenzione: #b26a00;
+  --font: "Bricolage", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--inchiostro); font: 17px/1.5 var(--font); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--tenda); outline-offset: 2px; border-radius: 6px; }
+a { color: var(--tenda-scura); }
+.nascosto { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.contenitore { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.testata { display: flex; align-items: center; gap: 12px; padding: 18px 0 8px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; color: var(--inchiostro); text-decoration: none; letter-spacing: -.01em; }
+.logo img { width: 36px; height: 36px; }
+.testata .scaffale { margin-left: auto; color: var(--tenue); font-size: .92rem; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .5em 1.2em; border-radius: 12px; border: 2px solid var(--inchiostro); background: var(--inchiostro); color: #fff; font-weight: 600; cursor: pointer; text-decoration: none; line-height: 1.2; }
+.btn:hover { background: #2a3140; }
+.btn.rosso { background: var(--tenda); border-color: var(--tenda); }
+.btn.rosso:hover { background: var(--tenda-scura); border-color: var(--tenda-scura); }
+.btn.chiaro { background: var(--carta); color: var(--inchiostro); border-color: var(--linea); }
+.btn.chiaro:hover { border-color: var(--inchiostro); }
+.btn.piccolo { min-height: 38px; padding: .3em .8em; font-size: .92rem; border-radius: 9px; }
+.btn svg { width: 20px; height: 20px; }
+
+/* apertura: la cabina */
+.apertura { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; padding: 18px 0 34px; }
+.apertura h1 { font-size: clamp(2.3rem, 5.2vw, 3.9rem); line-height: 1.02; letter-spacing: -.035em; margin: 0 0 .35em; font-weight: 800; }
+.apertura .sotto { font-size: 1.17rem; color: #343b48; margin: 0 0 1.3em; max-width: 44ch; }
+.azioni-hero { display: flex; gap: 10px; flex-wrap: wrap; }
+.nota { color: var(--tenue); font-size: .9rem; margin: .8em 0 0; }
+.cabina { position: relative; height: 470px; border-radius: 22px; overflow: hidden; background: repeating-linear-gradient(90deg, var(--tenda) 0 26px, var(--tenda-scura) 26px 30px, var(--tenda) 30px 56px); box-shadow: inset 0 -40px 60px -30px rgba(0,0,0,.35); display: grid; place-items: center; padding-top: 34px; }
+.cabina::before { content: ""; position: absolute; inset: 0 0 auto; height: 34px; background: #1b1f29; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+.striscia { position: relative; background: #fbfbf8; padding: 12px 12px 30px; transform: rotate(-4deg); box-shadow: 0 18px 30px -12px rgba(0,0,0,.55); display: grid; gap: 10px; }
+.striscia::after { content: "FREESHELF · FOTOTESSERA"; position: absolute; left: 0; right: 0; bottom: 9px; text-align: center; font-size: .58rem; letter-spacing: .12em; color: #8a8f99; font-weight: 600; white-space: nowrap; }
+.posa { width: 94px; height: 121px; background: #f3f6fa; position: relative; overflow: hidden; }
+.posa svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.posa.flash::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0; animation: flash 4s ease-in-out infinite; }
+@keyframes flash { 0%, 70%, 100% { opacity: 0; } 74% { opacity: .95; } }
+.cabina .lampo { position: absolute; top: 46px; right: 26px; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle, #fff7cc 0 30%, var(--flash) 31% 60%, #b8901a 61%); box-shadow: 0 0 0 6px #1b1f29; }
+
+.consigli { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0 0 40px; }
+.consigli div { background: var(--carta); border-radius: 14px; padding: 16px 18px; border: 1px solid var(--linea); }
+.consigli b { display: block; margin-bottom: 4px; }
+.consigli span { color: var(--tenue); font-size: .94rem; }
+
+/* fotocamera */
+.fotocamera { position: fixed; inset: 0; background: #0c0f15; z-index: 30; display: grid; grid-template-rows: 1fr auto; }
+.mirino { position: relative; overflow: hidden; display: grid; place-items: center; }
+.mirino video { max-width: 100%; max-height: 100%; transform: scaleX(-1); }
+.mirino .ovale { position: absolute; inset: 0; pointer-events: none; }
+.mirino .conto { position: absolute; font-size: 7rem; font-weight: 800; color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.6); }
+.mirino .indicazione { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.6); color: #fff; border-radius: 999px; padding: .35em 1em; font-size: .95rem; white-space: nowrap; }
+.comandi-foto { display: flex; gap: 12px; justify-content: center; align-items: center; padding: 16px; background: #0c0f15; }
+.scatto { width: 76px; height: 76px; border-radius: 50%; border: 5px solid #fff; background: var(--tenda); cursor: pointer; }
+.scatto:hover { background: var(--tenda-scura); }
+
+/* lavoro */
+.lavoro { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 26px; align-items: start; padding: 8px 0 30px; }
+.tavolo { background: #dfe4ea; border-radius: 18px; padding: 26px; display: grid; justify-items: center; gap: 16px; }
+.anteprima { position: relative; width: min(100%, 360px); aspect-ratio: 35 / 45; background: #fff; box-shadow: 0 2px 0 rgba(0,0,0,.06), 0 24px 40px -24px rgba(0,0,0,.5); cursor: grab; touch-action: none; user-select: none; }
+.anteprima.f3540 { aspect-ratio: 35 / 40; }
+.anteprima canvas { width: 100%; height: 100%; display: block; }
+.anteprima .guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.avanzamento { width: min(100%, 360px); display: grid; gap: 10px; }
+.avanzamento ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.avanzamento li { display: flex; gap: 10px; align-items: center; color: var(--tenue); }
+.avanzamento li::before { content: ""; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #b9c0cb; flex: none; }
+.avanzamento li.fatto { color: var(--inchiostro); } .avanzamento li.fatto::before { background: var(--ok); border-color: var(--ok); }
+.avanzamento li.ora { color: var(--inchiostro); font-weight: 600; } .avanzamento li.ora::before { border-color: var(--tenda); border-top-color: transparent; animation: giro .8s linear infinite; }
+@keyframes giro { to { transform: rotate(360deg); } }
+.barra { height: 8px; background: #c9d0da; border-radius: 4px; overflow: hidden; } .barra i { display: block; height: 100%; width: 0; background: var(--tenda); transition: width .2s; }
+.regola { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.regola .gruppo { display: flex; gap: 4px; background: var(--carta); border-radius: 10px; padding: 4px; border: 1px solid var(--linea); }
+.regola .gruppo button { border: 0; background: transparent; min-width: 38px; height: 36px; border-radius: 7px; cursor: pointer; font-weight: 600; }
+.regola .gruppo button:hover { background: var(--fondo); }
+.pannello { background: var(--carta); border: 1px solid var(--linea); border-radius: 18px; padding: 18px 20px; display: grid; gap: 16px; }
+.pannello h2 { font-size: 1.08rem; margin: 0 0 8px; letter-spacing: -.01em; }
+.scelte { display: flex; flex-wrap: wrap; gap: 6px; }
+.scelte button { border: 2px solid var(--linea); background: var(--carta); border-radius: 10px; padding: .35em .8em; cursor: pointer; font-weight: 600; font-size: .93rem; display: inline-flex; gap: 6px; align-items: center; }
+.scelte button[aria-pressed="true"] { border-color: var(--inchiostro); background: var(--inchiostro); color: #fff; }
+.scelte .campione { width: 16px; height: 16px; border-radius: 4px; border: 1px solid #c3c9d2; }
+.controlli { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.controlli li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; font-size: .93rem; line-height: 1.35; }
+.controlli li::before { content: "✓"; width: 22px; height: 22px; border-radius: 50%; background: #dcefe4; color: var(--ok); display: grid; place-items: center; font-weight: 800; font-size: .8rem; }
+.controlli li.attenzione::before { content: "!"; background: #fdecc8; color: var(--attenzione); }
+.controlli li small { display: block; color: var(--tenue); }
+.scarica { display: grid; gap: 8px; }
+.scarica .btn { width: 100%; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: .65em 1.1em; }
+.scarica .btn small { display: block; font-weight: 400; opacity: .8; font-size: .82rem; }
+.errore { background: #fdecea; border: 1px solid #f1b8b1; border-radius: 12px; padding: 12px 14px; }
+.piede { border-top: 1px solid var(--linea); margin-top: 30px; padding: 22px 0 40px; color: var(--tenue); font-size: .88rem; }
+.avviso { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--inchiostro); color: #fff; padding: .75em 1.1em; border-radius: 10px; z-index: 50; max-width: calc(100vw - 24px); font-weight: 600; }
+.rilascio-sopra::after { content: "Lascia qui la foto"; position: fixed; inset: 12px; border: 4px dashed var(--tenda); border-radius: 18px; background: rgba(199, 54, 63, .08); display: grid; place-items: center; font-size: 2rem; font-weight: 800; z-index: 40; pointer-events: none; }
+#stampa { display: none; }
+
+@media (max-width: 980px) {
+  .apertura { grid-template-columns: 1fr; }
+  .cabina { height: 360px; }
+  .consigli { grid-template-columns: 1fr 1fr; }
+  .lavoro { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) { .consigli { grid-template-columns: 1fr; } .testata .scaffale { display: none; } .tavolo { padding: 16px; } .posa { width: 84px; height: 108px; } }
+@media print {
+  body > *:not(#stampa) { display: none !important; }
+  #stampa { display: block !important; }
+  @page { size: A4; margin: 12mm; }
+  #stampa .griglia { display: grid; grid-template-columns: repeat(4, var(--w)); gap: 6mm; }
+  #stampa img { width: var(--w); height: var(--h); display: block; outline: .2mm solid #bbb; }
+  #stampa p { font: 9pt sans-serif; color: #666; margin: 6mm 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="contenitore">
+  <header class="testata">
+    <a class="logo" href="./"><img src="icona.svg" alt="">Fototessera</a>
+    <a class="scaffale" href="https://freeshelf-it.github.io/">un programma di FreeShelf</a>
+  </header>
+
+  <!-- ============ INIZIO ============ -->
+  <main id="inizio">
+    <section class="apertura">
+      <div>
+        <h1>La fototessera per i documenti, fatta in casa.</h1>
+        <p class="sotto">Scatta o carica una foto: Fototessera trova il volto, mette lo sfondo chiaro e la inquadra nelle misure ufficiali per carta d'identità e passaporto.</p>
+        <div class="azioni-hero">
+          <button class="btn rosso" type="button" id="apri-camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Scatta con la fotocamera</button>
+          <button class="btn chiaro" type="button" id="scegli">Carica una foto</button>
+        </div>
+        <p class="nota">Foglio 10×15 da stampare (6 foto) o file JPG per il Comune. La foto non lascia il tuo dispositivo.</p>
+        <input type="file" id="file" class="sr" accept="image/*,.heic,.heif">
+      </div>
+      <div class="cabina" aria-hidden="true">
+        <span class="lampo"></span>
+        <div class="striscia">
+          <div class="posa"><svg viewBox="0 0 35 45"><rect width="35" height="45" fill="#f3f6fa"/><path d="M17.5 7c-4.3 0-7.3 3.3-7.3 7.8 0 3.7 1.6 7 3.5 8.6l-.4 2.3C8.5 26.8 4 29.6 3.2 45h28.6c-.8-15.4-5.3-18.2-10.1-19.3l-.4-2.3c1.9-1.6 3.5-4.9 3.5-8.6 0-4.5-3-7.8-7.3-7.8z" fill="#7d8696"/></svg></div>
+          <div class="posa flash"><svg viewBox="0 0 35 45"><rect width="35" height="45" fill="#f3f6fa"/><path d="M17.5 7c-4.3 0-7.3 3.3-7.3 7.8 0 3.7 1.6 7 3.5 8.6l-.4 2.3C8.5 26.8 4 29.6 3.2 45h28.6c-.8-15.4-5.3-18.2-10.1-19.3l-.4-2.3c1.9-1.6 3.5-4.9 3.5-8.6 0-4.5-3-7.8-7.3-7.8z" fill="#4c5566"/></svg></div>
+          <div class="posa"><svg viewBox="0 0 35 45"><rect width="35" height="45" fill="#f3f6fa"/><path d="M17.5 7c-4.3 0-7.3 3.3-7.3 7.8 0 3.7 1.6 7 3.5 8.6l-.4 2.3C8.5 26.8 4 29.6 3.2 45h28.6c-.8-15.4-5.3-18.2-10.1-19.3l-.4-2.3c1.9-1.6 3.5-4.9 3.5-8.6 0-4.5-3-7.8-7.3-7.8z" fill="#2c3342"/></svg></div>
+        </div>
+      </div>
+    </section>
+    <section class="consigli" aria-label="Consigli per lo scatto">
+      <div><b>Luce davanti</b><span>Mettiti di fronte a una finestra, di giorno. Niente ombre su un lato del viso.</span></div>
+      <div><b>Fatti aiutare</b><span>Meglio se qualcuno scatta da 1–1,5 m, all'altezza dei tuoi occhi. Il selfie da vicino deforma il viso.</span></div>
+      <div><b>Viso libero</b><span>Sguardo dritto, bocca chiusa, espressione neutra. Niente occhiali scuri, capelli lontano dagli occhi.</span></div>
+      <div><b>Testa e spalle</b><span>Lascia spazio sopra i capelli e inquadra anche le spalle: allo sfondo pensa il programma.</span></div>
+    </section>
+  </main>
+
+  <!-- ============ LAVORO ============ -->
+  <main id="lavoro" class="nascosto">
+    <div class="lavoro">
+      <section class="tavolo" aria-label="La tua fototessera">
+        <div class="anteprima" id="anteprima"><canvas id="tela" aria-label="Anteprima della fototessera"></canvas><svg class="guide nascosto" id="guide" preserveAspectRatio="none"></svg></div>
+        <div class="avanzamento" id="avanzamento">
+          <ol id="passi"><li data-p="volto">Cerco il volto</li><li data-p="dritta">Raddrizzo la foto</li><li data-p="sfondo">Separo la persona dallo sfondo</li><li data-p="pronta">Preparo la fototessera</li></ol>
+          <div class="barra nascosto" id="barra"><i></i></div>
+          <p class="nota" id="nota-modello" style="margin:0"></p>
+        </div>
+        <div class="regola nascosto" id="regola" aria-label="Regola l'inquadratura">
+          <div class="gruppo"><button type="button" data-r="zoom-" aria-label="Rimpicciolisci">−</button><button type="button" data-r="zoom+" aria-label="Ingrandisci">+</button></div>
+          <div class="gruppo"><button type="button" data-r="su" aria-label="Sposta su">↑</button><button type="button" data-r="giu" aria-label="Sposta giù">↓</button><button type="button" data-r="sx" aria-label="Sposta a sinistra">←</button><button type="button" data-r="dx" aria-label="Sposta a destra">→</button></div>
+          <button class="btn chiaro piccolo" type="button" data-r="reset">Ripristina</button>
+          <label class="btn chiaro piccolo" style="gap:8px"><input type="checkbox" id="mostra-guide" style="accent-color:var(--tenda)"> Guide</label>
+        </div>
+        <div id="errore" class="errore nascosto" role="alert"></div>
+      </section>
+
+      <aside class="pannello" id="pannello">
+        <div>
+          <h2>Formato</h2>
+          <div class="scelte" id="formato" role="group" aria-label="Formato">
+            <button type="button" data-v="35x45" aria-pressed="true">35 × 45 mm</button>
+            <button type="button" data-v="35x40" aria-pressed="false">35 × 40 mm</button>
+          </div>
+          <p class="nota" style="margin-top:6px">35 × 45 è la misura della carta d'identità e va bene per quasi tutti i documenti. Usa 35 × 40 solo se un ufficio te la chiede così.</p>
+        </div>
+        <div>
+          <h2>Sfondo</h2>
+          <div class="scelte" id="sfondo" role="group" aria-label="Colore dello sfondo">
+            <button type="button" data-v="bianco" aria-pressed="true"><span class="campione" style="background:#fff"></span>Bianco</button>
+            <button type="button" data-v="grigio" aria-pressed="false"><span class="campione" style="background:#ececec"></span>Grigio chiaro</button>
+            <button type="button" data-v="azzurro" aria-pressed="false"><span class="campione" style="background:#e3eef8"></span>Azzurro chiaro</button>
+          </div>
+        </div>
+        <div>
+          <h2>Controllo</h2>
+          <ul class="controlli" id="controlli"><li class="attenzione">Carica una foto per vedere il controllo.</li></ul>
+        </div>
+        <div class="scarica">
+          <h2 style="margin:0">Scarica</h2>
+          <button class="btn rosso" type="button" id="scarica-foglio" disabled>Foglio 10 × 15 da stampare<small>6 foto, per il fotografo o il negozio di stampa</small></button>
+          <button class="btn chiaro" type="button" id="scarica-file" disabled>File per il Comune<small>JPG, 400 dpi, sotto i 500 KB</small></button>
+          <button class="btn chiaro" type="button" id="stampa-a4" disabled>Stampa a casa su A4<small>8 foto in misura reale</small></button>
+          <button class="btn chiaro piccolo" type="button" id="nuova">Usa un'altra foto</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="piede">
+    Fototessera è gratuito e open source (licenza MIT) · <a href="https://freeshelf-it.github.io/">FreeShelf</a> · <a href="https://github.com/Freeshelf-it/fototessera">Codice e segnalazioni</a> · Volto con MediaPipe Face Landmarker (Apache 2.0), sfondo con BiRefNet lite (MIT) tramite Transformers.js: licenze in <a href="vendor/LICENZE.txt">vendor</a>.
+    Misure secondo le indicazioni del Ministero dell'Interno per la carta d'identità elettronica. Il controllo è un aiuto, non una garanzia: la decisione finale spetta all'ufficio che riceve la foto.
+  </footer>
+</div>
+
+<!-- fotocamera -->
+<div class="fotocamera nascosto" id="fotocamera" role="dialog" aria-label="Fotocamera">
+  <div class="mirino"><video id="video" playsinline muted></video>
+    <svg class="ovale" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><defs><mask id="buco"><rect width="100" height="100" fill="#fff"/><ellipse cx="50" cy="44" rx="17" ry="23" fill="#000"/></mask></defs><rect width="100" height="100" fill="rgba(0,0,0,.45)" mask="url(#buco)"/><ellipse cx="50" cy="44" rx="17" ry="23" fill="none" stroke="#ffd23f" stroke-width=".5" stroke-dasharray="2 1.5"/></svg>
+    <span class="indicazione">Viso nell'ovale, spalle visibili, sguardo in camera</span>
+    <span class="conto nascosto" id="conto"></span>
+  </div>
+  <div class="comandi-foto">
+    <button class="btn chiaro piccolo" type="button" id="chiudi-camera">Annulla</button>
+    <button class="scatto" type="button" id="scatta" aria-label="Scatta tra 3 secondi"></button>
+    <button class="btn chiaro piccolo" type="button" id="gira-camera">Cambia fotocamera</button>
+  </div>
+</div>
+<div id="stampa"></div>
+<div class="avviso nascosto" id="avviso" role="status" aria-live="polite"></div>
+
+<script type="module">
+import * as M from "./motore.js";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let stato = { formato: "35x45", sfondo: "bianco", regola: { zoom: 1, dx: 0, dy: 0 } };
+let lavoro = null; // { persona, a, cima, misure… }
+let worker = null;
+
+/* ---------- ingresso della foto ---------- */
+$("#scegli").onclick = () => $("#file").click();
+$("#nuova").onclick = () => { lavoro = null; $("#lavoro").classList.add("nascosto"); $("#inizio").classList.remove("nascosto"); scrollTo({ top: 0 }); };
+$("#file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) daFile(f); };
+let trascina = 0;
+document.addEventListener("dragenter", e => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { trascina++; document.body.classList.add("rilascio-sopra"); } });
+document.addEventListener("dragleave", () => { trascina = Math.max(0, trascina - 1); if (!trascina) document.body.classList.remove("rilascio-sopra"); });
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => { e.preventDefault(); trascina = 0; document.body.classList.remove("rilascio-sopra"); const f = e.dataTransfer.files[0]; if (f) daFile(f); });
+
+async function daFile(f) {
+  try {
+    let blob = f;
+    if (/heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name)) { avviso("Converto la foto dell'iPhone…"); const { heicTo } = await import("./vendor/heic-to.min.js"); blob = await heicTo({ blob: f, type: "image/jpeg", quality: 0.95 }); }
+    const bmp = await createImageBitmap(blob, { imageOrientation: "from-image" });
+    const c = document.createElement("canvas"); const s = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+    c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    elabora(c);
+  } catch (e) { console.warn(e); avviso("Non riesco ad aprire questa foto. Prova con un JPG o un PNG."); }
+}
+
+/* ---------- fotocamera ---------- */
+let flusso = null, frontale = true;
+async function avviaCamera() {
+  fermaCamera();
+  try {
+    flusso = await navigator.mediaDevices.getUserMedia({ video: { facingMode: frontale ? "user" : "environment", width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+    const v = $("#video"); v.srcObject = flusso; v.style.transform = frontale ? "scaleX(-1)" : "none"; await v.play();
+    $("#fotocamera").classList.remove("nascosto");
+  } catch (e) { avviso("Non riesco ad accedere alla fotocamera: controlla i permessi del browser, oppure carica una foto."); fermaCamera(); }
+}
+function fermaCamera() { if (flusso) flusso.getTracks().forEach(t => t.stop()); flusso = null; $("#fotocamera").classList.add("nascosto"); }
+$("#apri-camera").onclick = () => { if (!navigator.mediaDevices?.getUserMedia) { avviso("Questo browser non può usare la fotocamera: carica una foto."); return; } avviaCamera(); };
+$("#chiudi-camera").onclick = fermaCamera;
+$("#gira-camera").onclick = () => { frontale = !frontale; avviaCamera(); };
+$("#scatta").onclick = async () => {
+  const conto = $("#conto"); conto.classList.remove("nascosto");
+  for (const n of [3, 2, 1]) { conto.textContent = n; await new Promise(r => setTimeout(r, 900)); }
+  conto.classList.add("nascosto");
+  const v = $("#video"), c = document.createElement("canvas"); c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext("2d").drawImage(v, 0, 0); // la foto vera non è a specchio
+  fermaCamera(); elabora(c);
+};
+addEventListener("keydown", e => { if (e.key === "Escape" && flusso) fermaCamera(); });
+
+/* ---------- elaborazione ---------- */
+function passo(nome) { let visto = false; $$("#passi li").forEach(li => { li.classList.remove("ora", "fatto"); if (li.dataset.p === nome) { li.classList.add("ora"); visto = true; } else if (!visto) li.classList.add("fatto"); }); if (nome === "fine") $$("#passi li").forEach(li => { li.classList.remove("ora"); li.classList.add("fatto"); }); }
+function errore(t) { const e = $("#errore"); e.innerHTML = t; e.classList.remove("nascosto"); $("#avanzamento").classList.add("nascosto"); }
+
+async function elabora(sorgente) {
+  $("#inizio").classList.add("nascosto"); $("#lavoro").classList.remove("nascosto"); scrollTo({ top: 0 });
+  $("#errore").classList.add("nascosto"); $("#avanzamento").classList.remove("nascosto"); $("#regola").classList.add("nascosto");
+  $$(".scarica .btn:not(#nuova)").forEach(b => b.disabled = true); $("#nota-modello").textContent = "";
+  const tela = $("#tela"); tela.width = 350; tela.height = 450; const tx = tela.getContext("2d"); tx.fillStyle = "#fff"; tx.fillRect(0, 0, 350, 450);
+  // anteprima della foto originale, sfocata, mentre si lavora
+  const k = Math.max(350 / sorgente.width, 450 / sorgente.height); tx.filter = "blur(6px) brightness(1.05)"; tx.drawImage(sorgente, (350 - sorgente.width * k) / 2, (450 - sorgente.height * k) / 2, sorgente.width * k, sorgente.height * k); tx.filter = "none";
+  stato.regola = { zoom: 1, dx: 0, dy: 0 };
+  try {
+    passo("volto");
+    let a = await M.analizza(sorgente);
+    if (!a.volti) return errore("<b>Non trovo un volto in questa foto.</b> Serve una foto frontale, con il viso ben illuminato e intero. Riprova con un'altra foto.");
+    passo("dritta");
+    const dritta = M.raddrizza(sorgente, a);
+    const angolo = a.angolo, primo = a;
+    a = await M.analizza(dritta);
+    if (!a.volti) a = primo;
+    passo("sfondo");
+    const z = M.zonaTesta(a, dritta.width, dritta.height);
+    const zc = document.createElement("canvas"); zc.width = z.w; zc.height = z.h; const zx = zc.getContext("2d", { willReadFrequently: true }); zx.drawImage(dritta, z.x0, z.y0, z.w, z.h, 0, 0, z.w, z.h);
+    const pix = zx.getImageData(0, 0, z.w, z.h);
+    const maschera = await ritaglia(pix, z.w, z.h);
+    passo("pronta");
+    for (let i = 0; i < z.w * z.h; i++) pix.data[i * 4 + 3] = maschera[i] * pix.data[i * 4 + 3] / 255;
+    zx.putImageData(pix, 0, 0);
+    const base = document.createElement("canvas"); base.width = dritta.width; base.height = dritta.height; base.getContext("2d").drawImage(zc, z.x0, z.y0);
+    const hv = a.mento.y - a.fronte.y;
+    const persona = M.allargaBordi(base, Math.round(hv * 1.2), Math.round(hv * 1.6));
+    const cima = M.cimaTesta(maschera, z.w, z.h, z, a);
+    lavoro = { persona, a, cima, angolo, W: dritta.width, H: dritta.height, dritta, nit: M.nitidezza(dritta, a), luce: M.luce(dritta, a), volti: primo.volti };
+    passo("fine");
+    $("#avanzamento").classList.add("nascosto"); $("#regola").classList.remove("nascosto");
+    $$(".scarica .btn").forEach(b => b.disabled = false);
+    disegna();
+  } catch (e) { console.warn(e); errore("<b>Qualcosa non ha funzionato.</b> Riprova; se succede ancora, usa Chrome o Edge aggiornati. <small>(" + String(e && e.message || e).slice(0, 120) + ")</small>"); }
+}
+
+function ritaglia(pix, w, h) {
+  return new Promise((ok, ko) => {
+    if (!worker) worker = new Worker("worker.js", { type: "module" });
+    const barra = $("#barra"), nota = $("#nota-modello");
+    worker.onmessage = ({ data: d }) => {
+      if (d.tipo === "download") { barra.classList.remove("nascosto"); barra.firstElementChild.style.width = Math.round(d.caricati / d.totale * 100) + "%"; nota.textContent = `Solo la prima volta: scarico il riconoscimento dello sfondo (${Math.round(d.caricati / 1048576)} di ${Math.round(d.totale / 1048576)} MB). Poi resta salvato.`; }
+      if (d.tipo === "pronto") { barra.classList.add("nascosto"); nota.textContent = d.dispositivo === "webgpu" ? "Uso la scheda grafica: pochi secondi." : "Uso il processore: può volerci fino a mezzo minuto."; }
+      if (d.tipo === "fatto") { nota.textContent = ""; ok(d.maschera); }
+      if (d.tipo === "errore") ko(new Error(d.messaggio));
+    };
+    const copia = new Uint8ClampedArray(pix.data);
+    worker.postMessage({ tipo: "ritaglia", id: 1, pixel: copia.buffer, larghezza: w, altezza: h }, [copia.buffer]);
+  });
+}
+
+/* ---------- disegno e controlli ---------- */
+let tessera = document.createElement("canvas");
+function disegna() {
+  if (!lavoro) return;
+  const { persona, a, cima } = lavoro;
+  const imp = M.impagina(a, cima.y, stato.formato, stato.regola);
+  M.disegna(tessera.getContext("2d"), 600, persona, a, imp, M.SFONDI[stato.sfondo]);
+  const tela = $("#tela"); tela.width = tessera.width; tela.height = tessera.height; tela.getContext("2d").drawImage(tessera, 0, 0);
+  $("#anteprima").classList.toggle("f3540", stato.formato === "35x40");
+  lavoro.imp = imp; lavoro.mis = M.misure(a, cima.y, imp);
+  guide(); controlli();
+}
+function guide() {
+  const g = $("#guide"), F = M.FORMATI[stato.formato];
+  g.setAttribute("viewBox", `0 0 ${F.w} ${F.h}`);
+  g.classList.toggle("nascosto", !$("#mostra-guide").checked);
+  const y1 = F.h - F.occhiMax, y2 = F.h - F.occhiMin;
+  const m = lavoro?.mis, imp = lavoro?.imp;
+  const cimaY = imp ? imp.occhiY - (lavoro.a.occhi.y - lavoro.cima.y) * imp.scala : 0, mentoY = imp ? imp.occhiY + (lavoro.a.mento.y - lavoro.a.occhi.y) * imp.scala : 0;
+  g.innerHTML = `<rect x="0" y="${y1}" width="${F.w}" height="${y2 - y1}" fill="rgba(255,210,63,.25)"/><text x="${F.w - .6}" y="${y1 + 1.6}" font-size="1.3" text-anchor="end" fill="#8a6a00">fascia degli occhi</text>
+    <line x1="0" x2="${F.w}" y1="${cimaY}" y2="${cimaY}" stroke="#c7363f" stroke-width=".18" stroke-dasharray=".8 .5"/><line x1="0" x2="${F.w}" y1="${mentoY}" y2="${mentoY}" stroke="#c7363f" stroke-width=".18" stroke-dasharray=".8 .5"/>
+    <text x=".6" y="${mentoY - .5}" font-size="1.3" fill="#c7363f">volto ${m ? Math.round(m.perc * 100) : ""}%</text><line x1="${F.w / 2}" x2="${F.w / 2}" y1="0" y2="${F.h}" stroke="rgba(0,0,0,.25)" stroke-width=".12"/>`;
+}
+function controlli() {
+  const { a, cima, mis, nit, luce, volti, imp } = lavoro; const fuori = M.fuoriFoto(a, imp, lavoro.W, lavoro.H), F = mis.F, bs = a.bs;
+  const v = [];
+  const voce = (ok, t, d) => v.push(`<li class="${ok ? "" : "attenzione"}"><span>${t}${d ? `<small>${d}</small>` : ""}</span></li>`);
+  voce(volti === 1, volti === 1 ? "Un volto, ben riconosciuto" : `Ci sono ${volti} volti: ho usato il più grande`, volti === 1 ? "" : "Nella fototessera deve esserci solo la persona, senza altri volti dietro.");
+  const percOk = mis.perc >= 0.695 && mis.perc <= 0.805, occhiOk = mis.occhiDalBasso >= F.occhiMin - 0.05 && mis.occhiDalBasso <= F.occhiMax + 0.05;
+  voce(percOk && occhiOk, `Misure: volto ${Math.round(mis.perc * 100)}% dell'altezza, occhi a ${mis.occhiDalBasso.toFixed(1).replace(".", ",")} mm dal basso`, percOk && occhiOk ? `Richiesto: volto 70–80%, occhi tra ${F.occhiMin} e ${F.occhiMax} mm.` : `Fuori dai limiti (volto 70–80%, occhi ${F.occhiMin}–${F.occhiMax} mm): premi Ripristina o regola con + e −.`);
+  if (cima.tagliata) voce(false, "La cima della testa è tagliata", "Nella foto originale i capelli toccano il bordo: rifai la foto lasciando più spazio sopra la testa.");
+  if (fuori.sotto || fuori.lati) voce(false, `La foto originale è stretta ${fuori.sotto && fuori.lati ? "in basso e ai lati" : fuori.sotto ? "in basso" : "ai lati"}: ho allungato le spalle`, "Controlla che sembri naturale. Per il risultato migliore rifai la foto un po' più da lontano, con spalle e petto nell'inquadratura.");
+  if (cima.stimata && !cima.tagliata) voce(false, "Non distinguo bene la cima della testa", "Controlla con le guide che capelli e testa siano interi.");
+  const raddrizzo = Math.abs(lavoro.angolo * 180 / Math.PI);
+  voce(Math.abs(a.yaw) < 8 && Math.abs(a.pitch) < 14, Math.abs(a.yaw) < 8 && Math.abs(a.pitch) < 14 ? "Testa dritta e sguardo in camera" : "La testa è girata o inclinata", (Math.abs(a.yaw) < 8 && Math.abs(a.pitch) < 14 ? "" : "Guarda dritto verso l'obiettivo, con il mento parallelo al pavimento. ") + (raddrizzo > 1 ? `Ho raddrizzato la foto di ${raddrizzo.toFixed(0)}°.` : ""));
+  const occhiChiusi = (bs.eyeBlinkLeft || 0) > 0.45 || (bs.eyeBlinkRight || 0) > 0.45;
+  voce(!occhiChiusi, occhiChiusi ? "Gli occhi sembrano chiusi o socchiusi" : "Occhi aperti", occhiChiusi ? "Servono occhi aperti e ben visibili." : "");
+  const bocca = (bs.jawOpen || 0) > 0.2, sorriso = ((bs.mouthSmileLeft || 0) + (bs.mouthSmileRight || 0)) / 2 > 0.4;
+  voce(!bocca && !sorriso, bocca ? "La bocca sembra aperta" : sorriso ? "Stai sorridendo" : "Espressione neutra, bocca chiusa", bocca || sorriso ? "Per i documenti serve un'espressione neutra, a bocca chiusa." : "");
+  voce(luce.rapporto >= 0.75, luce.rapporto >= 0.75 ? "Luce uniforme sul viso" : "Un lato del viso è più in ombra", luce.rapporto >= 0.75 ? "" : "Mettiti di fronte alla finestra o alla lampada, non di lato.");
+  if (luce.media < 75) voce(false, "La foto è troppo scura", "Cerca più luce, meglio naturale.");
+  if (luce.media > 232) voce(false, "La foto è troppo chiara", "C'è troppa luce sul viso: spostati un poco dalla fonte di luce.");
+  voce(nit >= 35, nit >= 35 ? "Foto a fuoco" : "La foto sembra mossa o sfocata", nit >= 35 ? "" : "Tieni fermo il telefono e scatta con più luce.");
+  const pxTesta = (a.mento.y - cima.y);
+  voce(pxTesta >= 420, pxTesta >= 420 ? "Definizione sufficiente" : "Foto poco definita", pxTesta >= 420 ? "" : "Il viso è piccolo nella foto originale: avvicinati o usa una fotocamera migliore.");
+  v.push(`<li class="attenzione"><span>Da controllare tu<small>Niente occhiali scuri o con riflessi, capelli lontano dagli occhi, foto recente (massimo 6 mesi). Copricapo solo per motivi religiosi o di salute, con il viso ben visibile.</small></span></li>`);
+  $("#controlli").innerHTML = v.join("");
+}
+
+/* ---------- scelte e regolazioni ---------- */
+const gruppo = (sel, k) => $(sel).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; stato[k] = b.dataset.v; $$(sel + " button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); if (k === "formato") stato.regola = { zoom: 1, dx: 0, dy: 0 }; disegna(); });
+gruppo("#formato", "formato"); gruppo("#sfondo", "sfondo");
+$("#mostra-guide").onchange = guide;
+$("#regola").addEventListener("click", e => {
+  const b = e.target.closest("[data-r]"); if (!b) return; const r = stato.regola;
+  ({ "zoom+": () => r.zoom = Math.min(1.15, r.zoom + 0.02), "zoom-": () => r.zoom = Math.max(0.85, r.zoom - 0.02), su: () => r.dy -= 0.5, giu: () => r.dy += 0.5, sx: () => r.dx -= 0.5, dx: () => r.dx += 0.5, reset: () => stato.regola = { zoom: 1, dx: 0, dy: 0 } })[b.dataset.r]();
+  disegna();
+});
+// trascinare l'anteprima sposta la persona
+let presa = null;
+$("#anteprima").addEventListener("pointerdown", e => { if (!lavoro) return; e.currentTarget.setPointerCapture(e.pointerId); presa = { x: e.clientX, y: e.clientY, dx: stato.regola.dx, dy: stato.regola.dy }; });
+$("#anteprima").addEventListener("pointermove", e => { if (!presa) return; const r = e.currentTarget.getBoundingClientRect(), mm = M.FORMATI[stato.formato].w / r.width; stato.regola.dx = presa.dx + (e.clientX - presa.x) * mm; stato.regola.dy = presa.dy + (e.clientY - presa.y) * mm; disegna(); });
+$("#anteprima").addEventListener("pointerup", () => presa = null);
+
+/* ---------- uscite ---------- */
+function scarica(blob, nome) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); }
+$("#scarica-foglio").onclick = async () => { const f = M.foglio10x15(tessera, stato.formato, 300); scarica(await M.jpegConDpi(f, 300), `fototessera-foglio-10x15-${stato.formato}.jpg`); avviso("Foglio scaricato: stampalo in formato 10 × 15 senza bordi."); };
+$("#scarica-file").onclick = async () => {
+  const F = M.FORMATI[stato.formato], px = 400 / M.MM, c = document.createElement("canvas");
+  c.width = Math.round(F.w * px); c.height = Math.round(F.h * px); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(tessera, 0, 0, c.width, c.height);
+  const b = await M.jpegConDpi(c, 400, 500 * 1000); scarica(b, `fototessera-${stato.formato}-400dpi.jpg`); avviso(`File pronto: ${c.width} × ${c.height} pixel, ${Math.round(b.size / 1000)} KB.`);
+};
+$("#stampa-a4").onclick = () => {
+  const F = M.FORMATI[stato.formato], url = tessera.toDataURL("image/jpeg", 0.95), s = $("#stampa");
+  s.style.setProperty("--w", F.w + "mm"); s.style.setProperty("--h", F.h + "mm");
+  s.innerHTML = `<div class="griglia">${Array(8).fill(`<img src="${url}" alt="">`).join("")}</div><p>Fototessere ${F.w} × ${F.h} mm. Stampa al 100% (“dimensioni reali”, non “adatta alla pagina”), meglio su carta fotografica. Ritaglia lungo i bordi.</p>`;
+  setTimeout(() => print(), 200);
+};
+
+let timer;
+function avviso(t) { const a = $("#avviso"); a.textContent = t; a.classList.remove("nascosto"); clearTimeout(timer); timer = setTimeout(() => a.classList.add("nascosto"), 4500); }
+window.__ft = { elabora, stato: () => stato, lavoro: () => lavoro, disegna };
+</script>
+<script src="/conta.js" data-app="fototessera" defer></script>
+</body>
+</html>
